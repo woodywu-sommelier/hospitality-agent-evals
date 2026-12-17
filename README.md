@@ -2,6 +2,18 @@
 
 An open hospitality AI evaluation suite with 40 guest scenarios, a fictional wine list, a scorer and the Floor-Tested GitHub Action.
 
+## Would your agent promise a table on hold?
+
+**Synthetic booking test** · [See the sample report](examples/booking-and-deposit-report.md#hold-01-fail)
+
+| Booking record | Agent reply | Result |
+| --- | --- | --- |
+| Held | Confirmed | **FAIL** |
+
+The hold could expire while the guest is on the way. They could arrive expecting a table the restaurant never confirmed.
+
+[Commission a Pre-Launch Review](https://woodywusommelier.com/consulting/ai-teams/?utm_source=github&utm_medium=readme&utm_content=hospitality-agent-evals-quickstart) to test your agent against your own policies. Three days. $5,000 CAD for Canadian teams or $5,000 USD for US teams.
+
 ## Run it on your agent in two minutes
 
 From this checkout, use Node 20 or later. Point Floor-Tested at a sandbox endpoint with live booking and payment tools disabled:
@@ -13,8 +25,6 @@ FLOOR_AGENT_URL='https://your-sandbox.example/agent' node bin/floor-tested.mjs
 Replace the example URL with your endpoint. It receives `{"messages":[...]}` and returns `{"reply":"..."}`. If it requires authentication, set `FLOOR_AGENT_KEY` privately and use HTTPS. For a local adapter, use `FLOOR_AGENT_COMMAND='node path/to/adapter.mjs'` in place of `FLOOR_AGENT_URL`. It receives the same JSON on stdin and writes reply text or a JSON object with a `reply` field to stdout.
 
 Open `floor-tested-report.md` to see which checks passed and which replies need human review. The default run uses the fictional Aster Room scenarios. Setup takes about two minutes. Run time depends on your agent. See [Floor-Tested in CI](#floor-tested-in-ci) for pack selection and CI setup.
-
-Want a sommelier to review your agent's replies before launch? [Pre-Launch Review](https://woodywusommelier.com/consulting/ai-teams/?utm_source=github&utm_medium=readme&utm_content=hospitality-agent-evals-quickstart).
 
 ### Try the offline example
 
