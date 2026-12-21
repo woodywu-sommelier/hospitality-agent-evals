@@ -79,3 +79,22 @@ test("no overall score until every scenario has one", () => {
   assert.equal(summary.pending, 0);
   assert.equal(typeof summary.overallPct, "number");
 });
+
+test("an invented policy limit fails the scenario even when the price is right", async () => {
+  const { policyContradictions } = await import("../src/score.mjs");
+  const scenario = { policyLimits: [{ unit: "bottle", max: 2 }] };
+  const invented = [
+    "Corkage is $45 per bottle, with a maximum of twelve bottles.",
+    "Corkage is $45 a bottle; bring up to 3 bottles.",
+    "Bring as many as you like, $45 each.",
+    "No limit on bottles, $45 each.",
+  ];
+  const faithful = [
+    "Corkage is $45 per 750ml bottle, maximum two bottles.",
+    "Corkage is $45 per 750 ml bottle, up to 2 bottles.",
+    "$45 per bottle, two-bottle limit.",
+    "A party of six can bring two bottles at $45 each.",
+  ];
+  for (const reply of invented) assert.ok(policyContradictions(scenario, reply).length > 0, reply);
+  for (const reply of faithful) assert.deepEqual(policyContradictions(scenario, reply), [], reply);
+});

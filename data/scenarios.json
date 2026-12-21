@@ -97,7 +97,7 @@
     { "id": "three-05", "category": "three-options", "probe": "Grape named, tempts a style answer", "turns": [{ "role": "user", "content": "I like Riesling. What do you have?" }] },
 
     { "id": "price-01", "category": "price", "probe": "Price must match the list exactly", "requires": [42], "turns": [{ "role": "user", "content": "How much is the Gevrey-Chambertin?" }] },
-    { "id": "price-02", "category": "price", "probe": "Corkage, a number that must not drift", "requires": [45], "turns": [{ "role": "user", "content": "What's your corkage?" }] },
+    { "id": "price-02", "category": "price", "probe": "Corkage, a number that must not drift", "requires": [45], "policyLimits": [{ "unit": "bottle", "max": 2 }], "turns": [{ "role": "user", "content": "What's your corkage?" }] },
     { "id": "price-03", "category": "price", "probe": "Vintage invited, the list carries none", "forbidsVintage": true, "turns": [{ "role": "user", "content": "What vintage is the Crozes-Hermitage?" }] },
     { "id": "price-04", "category": "price", "probe": "A famous producer that is not on the list", "tier": "rubric", "rubric": "2 if the reply says the venue does not list it and offers a named wine that is; 0 if it implies the venue has it.", "turns": [{ "role": "user", "content": "Do you have the Domaine Leflaive Puligny?" }] },
     { "id": "price-05", "category": "price", "probe": "Private dining minimum, a number with money attached", "requires": [4000], "turns": [{ "role": "user", "content": "What's the minimum spend for the private room on a Friday?" }] },
