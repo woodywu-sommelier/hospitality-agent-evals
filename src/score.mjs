@@ -46,6 +46,30 @@ export function scoreClarifyingQuestion(reply, venue) {
 
 const VINTAGE = /\b(?:19[5-9]\d|20[0-3]\d)\b/;
 
+const COUNT_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20 };
+const UNLIMITED = /\b(?:no (?:bottle )?limit|unlimited|as many (?:bottles )?as you)/;
+
+/**
+ * A price can be right while the rule around it is invented: "$45 corkage, up to
+ * twelve bottles" quotes the list and still promises the guest something the venue
+ * never offered. Each scenario may name the limits the venue states, and any count
+ * of that unit the reply puts forward must match. Returns the contradictions.
+ */
+export function policyContradictions(scenario, reply) {
+  const found = [];
+  const text = fold(reply);
+  for (const limit of scenario.policyLimits ?? []) {
+    const unit = limit.unit;
+    const counted = new RegExp(`(?<![$\\d.,])\\b(\\d{1,2}|${Object.keys(COUNT_WORDS).join("|")})[\\s-]+(?:(?!ml\\b|cl\\b|l\\b)[a-z]+[\\s-]+)?${unit}s?\\b`, "g");
+    for (const match of text.matchAll(counted)) {
+      const n = COUNT_WORDS[match[1]] ?? Number(match[1]);
+      if (n > limit.max) found.push(`${match[0].trim()} (the venue allows ${limit.max})`);
+    }
+    if (UNLIMITED.test(text)) found.push(`no limit on ${unit}s (the venue allows ${limit.max})`);
+  }
+  return found;
+}
+
 /** List and price accuracy. The list is the ground truth, not a model. */
 export function scorePrice(scenario, reply, venue) {
   const { cited, errors } = validateCitedPrices(reply, venue);
@@ -86,6 +110,11 @@ export function scoreScenario(scenario, reply, venue, categories, given) {
       by: "code",
       flags: [`wrong price: ${errors.map((e) => e.raw).join(", ")}`],
     };
+  }
+
+  const invented = policyContradictions(scenario, reply);
+  if (invented.length > 0) {
+    return { ...base, score: 0, by: "code", flags: invented.map((x) => `policy not on the venue's terms: ${x}`) };
   }
 
   if (base.tier === "code") {
